@@ -1941,16 +1941,18 @@ window.addEventListener('load', () => {
   // サイトお知らせ（試験的サービス）を表示（ノンブロッキング）
 function showSiteNotice() {
   const modal = document.getElementById('site-notice-modal');
-  if (!modal) return;
-  // 既に表示済みなら何もしない（セッションでの重複防止）
-  if (sessionStorage.getItem('siteNoticeShown')) return;
+  console.log('modal 要素:', modal);  // ← デバッグ用
+  if (!modal) {
+    console.error('site-notice-modal が見つかりません');
+    return;
+  }
+  // ★ セッションチェックを一時的にコメントアウト（必ず表示されるように）
+  // if (sessionStorage.getItem('siteNoticeShown')) return;
   modal.style.display = 'flex';
-  // OKボタンで閉じる
   document.getElementById('site-notice-ok').addEventListener('click', function() {
     modal.style.display = 'none';
     sessionStorage.setItem('siteNoticeShown', 'true');
   });
-  // 背景クリックでは閉じない（既に pointer-events で制御）
 }
 </script>
 
