@@ -1913,8 +1913,10 @@ document.addEventListener('click', function(e) {
 // ============================================================
 // 初期表示
 // ============================================================
-showSiteNotice();  
-loadAnnouncement();
+document.addEventListener('DOMContentLoaded', function() {
+  showSiteNotice();
+  loadAnnouncement();
+});
 
 // カウントダウン更新（毎分）
 setInterval(() => {
