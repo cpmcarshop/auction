@@ -4,22 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>架空車市場 | CPM架空車市場</title>
-  <link rel="icon" href="/favicon.ico" type="image/x-icon">
-  <link rel="manifest" href="/manifest.json">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="架空車市場">
-  <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
-  <meta name="theme-color" content="#16213e">
-  <meta name="application-name" content="架空車市場">
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="架空車市場" />
-  <meta property="og:description" content="CPM架空車オークションサイト。架空車の競売・落札が楽しめます！" />
-  <meta property="og:url" content="https://cpmcarshop.github.io/" />
-  <meta property="og:site_name" content="架空車市場" />
-  <meta property="og:image" content="https://cpmcarshop.github.io/ogpimg.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:site" content="@MPEK_Group" />
+
 
   <style>
     :root {
@@ -116,6 +101,13 @@
     .dropdown-menu button { width:100%; padding:10px 15px; background:none; border:none; color:#fff; text-align:left; font-size:0.85rem; cursor:pointer; transition:0.2s; }
     .dropdown-menu button:hover { background:rgba(0,210,255,0.15); color:var(--main-color); }
     .header-dropdown { position:relative; display:inline-block; }
+    /* サイトお知らせモーダル - 背景操作を許可 */
+#site-notice-modal {
+  pointer-events: none;  /* 背景をクリックできるように */
+}
+#site-notice-modal .modal-content {
+  pointer-events: auto;  /* コンテンツは操作可能 */
+}
   </style>
 </head>
 <body>
@@ -138,11 +130,8 @@
   <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
     <span id="user-display-name" style="font-size:0.9rem;"></span>
     <div class="header-dropdown">
-      <button class="btn btn-secondary btn-sm" onclick="toggleSupportMenu(event)">📋 案内</button>
+     
       <div id="support-menu" class="dropdown-menu">
-        <button onclick="openContact(); closeSupportMenu();">📧 お問い合わせ</button>
-        <button onclick="window.open('https://cpmcarshop.github.io/bbs.html','_blank'); closeSupportMenu();">💬 掲示板</button>
-        <button onclick="window.open('https://cpmcarshop.github.io/terms.html','_blank'); closeSupportMenu();">📜 利用規約</button>
       </div>
     </div>
     <button class="btn" id="auth-btn">ログイン / 登録</button>
@@ -422,12 +411,12 @@
   } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
   const firebaseConfig = {
-    apiKey: "AIzaSyCffFYNOEcrGu2GKgSiE6q6KgGkCtxJEFw",
-    authDomain: "kakuusha-gai.firebaseapp.com",
-    projectId: "kakuusha-gai",
-    storageBucket: "kakuusha-gai.firebasestorage.app",
-    messagingSenderId: "460103021741",
-    appId: "1:460103021741:web:40ed966e261ed657e80224"
+    apiKey: "AIzaSyDPTSYJ929nceRqOGzmQ41HJGrcpbm3lmI",
+    authDomain: "kakuusha-ichiba.firebaseapp.com",
+    projectId: "kakuusha-ichiba",
+    storageBucket: "kakuusha-ichiba.firebasestorage.app",
+    messagingSenderId: "922187403104",
+    appId: "1:922187403104:web:29c5b9ddd89563ee499805"
   };
 
   const app = initializeApp(firebaseConfig);
@@ -456,14 +445,20 @@
       }, true, true);
 
       if (userInfo && userInfo.name === '') showUsernameModal(user.uid);
-      else document.getElementById('user-display-name').innerText = userInfo.name || user.displayName || user.email;
+else document.getElementById('user-display-name').innerText = userInfo.name || user.displayName || user.email;
 
-      const twitterId = userInfo?.twitterId || '';
-      if (!twitterId) showTwitterModal();
-      else window.currentUser.twitterId = twitterId;
+const twitterId = userInfo?.twitterId || '';
+if (!twitterId) showTwitterModal();
+else window.currentUser.twitterId = twitterId;
 
-      // お知らせチェック
-      setTimeout(() => checkAndShowAnnouncements(), 800);
+// ★★★ ここでホームを読み込む（認証＆ユーザー登録が完了したタイミング） ★★★
+if (!window._homeLoaded) {
+  loadHome();
+  window._homeLoaded = true;
+}
+
+// お知らせチェック
+setTimeout(() => checkAndShowAnnouncements(), 800);
     } else {
       window.currentUser = null;
       document.getElementById('user-display-name').innerText = '';
@@ -1918,7 +1913,7 @@ document.addEventListener('click', function(e) {
 // ============================================================
 // 初期表示
 // ============================================================
-setTimeout(() => loadHome(), 200);
+
 loadAnnouncement();
 
 // カウントダウン更新（毎分）
@@ -1940,6 +1935,34 @@ window.addEventListener('load', () => {
     }
   }
 });
+
+  // サイトお知らせ（試験的サービス）を表示（ノンブロッキング）
+function showSiteNotice() {
+  const modal = document.getElementById('site-notice-modal');
+  if (!modal) return;
+  // 既に表示済みなら何もしない（セッションでの重複防止）
+  if (sessionStorage.getItem('siteNoticeShown')) return;
+  modal.style.display = 'flex';
+  // OKボタンで閉じる
+  document.getElementById('site-notice-ok').addEventListener('click', function() {
+    modal.style.display = 'none';
+    sessionStorage.setItem('siteNoticeShown', 'true');
+  });
+  // 背景クリックでは閉じない（既に pointer-events で制御）
+}
 </script>
+
+  <!-- ====== モーダル: サイトお知らせ（試験的サービス） ====== -->
+<div id="site-notice-modal" class="modal" style="display:none; pointer-events:none;">
+  <div class="modal-content" style="pointer-events:auto; max-width:500px; text-align:center; border-color: var(--warning-color);">
+    <h2 style="color: var(--warning-color);">🚧 架空車オークションサイト</h2>
+    <p style="font-size:1.1rem; margin:20px 0; line-height:1.6;">
+      架空車市場は試験的サービスです。<br>
+      メンテナンスや更新、サポートなどは受け付けていません。<br>
+      エラーや不具合等がある可能性がありますが、修正などする見込みはありません。ご了承ください。
+    </p>
+    <button class="btn" id="site-notice-ok" style="font-size:1rem; padding:10px 30px;">OK</button>
+  </div>
+</div>
 </body>
 </html>
