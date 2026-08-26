@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>架空オークション | CPM架空車オークション</title>
+  <title>架空車市場 | CPM架空車市場</title>
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <link rel="manifest" href="/manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="架空オークション">
+  <meta name="apple-mobile-web-app-title" content="架空車市場">
   <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
   <meta name="theme-color" content="#16213e">
-  <meta name="application-name" content="架空オークション">
+  <meta name="application-name" content="架空車市場">
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="架空オークション" />
+  <meta property="og:title" content="架空車市場" />
   <meta property="og:description" content="CPM架空車オークションサイト。架空車の競売・落札が楽しめます！" />
   <meta property="og:url" content="https://cpmcarshop.github.io/" />
-  <meta property="og:site_name" content="架空オークション" />
+  <meta property="og:site_name" content="架空車市場" />
   <meta property="og:image" content="https://cpmcarshop.github.io/ogpimg.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@MPEK_Group" />
@@ -102,7 +102,7 @@
     @media (max-width:768px) {
       .hamburger { display: block; }
       .tab-button:not(.hamburger) { display: none; }
-      .tab-menu.open .tab-button { display: block; width:100%; text-align:left; border-bottom:1px solid #2a2a4a; }
+      .tab-menu.open .tab-button { display: block; width:100%; text-align:left; border-bottom:1px solid #2a2a4a; white-space: normal; box-sizing: border-box; }
       header h1 { font-size:1.1rem; }
       .card-grid { grid-template-columns:1fr; }
       .filter-bar { flex-direction:column; }
@@ -130,7 +130,7 @@
 <header>
   <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
     <h1>
-      🏛️ 架空オークション
+      🏛️ 架空車市場
       <span class="header-sub">PRODUCED BY MPEK Group</span>
     </h1>
     <div id="announcement-pc" class="announcement"></div>
@@ -406,7 +406,7 @@
 </div>
 
 <footer style="text-align:center; padding:20px; font-size:0.8rem; color:#666; border-top:1px solid #16213e; margin-top:30px;">
-  <p>&copy; 2026 架空オークション Produced by MPEK Group</p>
+  <p>&copy; 2026 架空車市場 Produced by MPEK Group</p>
   <p><a href="terms.html" style="color:var(--main-color); text-decoration:none;">利用規約 兼 プライバシーポリシー</a></p>
 </footer>
 
@@ -967,9 +967,10 @@ function formatCountdown(endTime) {
   const days = Math.floor(diff / 86400000);
   const hours = Math.floor((diff % 86400000) / 3600000);
   const mins = Math.floor((diff % 3600000) / 60000);
-  if (days > 0) return `残り ${days}日 ${hours}時間`;
-  if (hours > 0) return `残り ${hours}時間 ${mins}分`;
-  return `残り ${mins}分`;
+  const secs = Math.floor((diff % 60000) / 1000);
+  if (days > 0) return `残り ${days}日 ${hours}時間 ${mins}分`;
+  if (hours > 0) return `残り ${hours}時間 ${mins}分 ${secs}秒`;
+  return `残り ${mins}分 ${secs}秒`;
 }
 
 // カウントダウン更新
@@ -978,7 +979,7 @@ setInterval(() => {
     const end = el.dataset.end;
     if (end) el.textContent = formatCountdown(end);
   });
-}, 10000);
+}, 1000);
 
 // ============================================================
 // ブラウズ（検索）
@@ -1060,7 +1061,7 @@ async function openAuctionDetail(auctionId) {
   const body = document.getElementById('detail-body');
   const isActive = auction.status === 'active';
   const isEnded = auction.status === 'ended';
-  const isMyAuction = window.currentUser && auction.sellerUid === window.currentUser.uid;
+  const isMyAuction = window.currentUser && String(auction.sellerUid).trim() === String(window.currentUser.uid).trim();
 
   const imagesHtml = auction.images && auction.images.length > 0
     ? auction.images.map(img => `<img src="${addRwParam(img.imageUrl)}" style="max-width:100%; max-height:300px; object-fit:contain; border-radius:4px; margin:4px;">`).join('')
@@ -1262,7 +1263,7 @@ async function placeBuyout() {
 function shareAuction(auctionId, title) {
   const url = window.location.origin + window.location.pathname + '?auction=' + auctionId;
   if (navigator.share) {
-    navigator.share({ title: title + ' - 架空オークション', text: title + ' のオークション詳細', url: url });
+    navigator.share({ title: title + ' - 架空車市場', text: title + ' のオークション詳細', url: url });
   } else {
     navigator.clipboard.writeText(url).then(() => alert('リンクをコピーしました！'));
   }
@@ -1926,7 +1927,7 @@ setInterval(() => {
     const end = el.dataset.end;
     if (end) el.textContent = formatCountdown(end);
   });
-}, 60000);
+}, 1000);
 
 // URLパラメータチェック（再掲）
 window.addEventListener('load', () => {
